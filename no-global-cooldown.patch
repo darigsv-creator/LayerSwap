@@ -1,0 +1,11 @@
+--- a/LayerSwap.lua
++++ b/LayerSwap.lua
+@@ -3529,7 +3529,7 @@
+ 
+ 
+ 
+-local SWAP_COOLDOWN = 10
++local SWAP_COOLDOWN = 0 -- Local patch: no shared request cooldown.
+ local SWAP_TTL = 120
+ 
+ 
