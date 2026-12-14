@@ -9,3 +9,80 @@
  local SWAP_TTL = 120
  
  
+@@ -3776,16 +3776,9 @@
+ end
+ 
+ function Who.capLeft()
+-  if not FOREVER then return 0 end
+-  local c, now = Who.capRecord(), time()
+-  if not c then return 0 end
+-
+-  if type(c.hold) == "number" and now < c.hold and not c.unsure and not c.maybe then return c.hold - now end
+-  local from, n = Who.capHour(c, now)
+-  if n >= Who.CAP then return from + Who.CAP_FOR - now end
++  -- Local patch: saved zone counts/holds do not block swap requests or invites.
+   return 0
+ end
+-
+ 
+ function Who.capJoined()
+   if not FOREVER then return end
+@@ -6069,16 +6062,12 @@
+ Who.FIGHT_LINE = L("No swap in combat - ask again after the fight.")
+ 
+ function Who.fightLeft(now)
+-  if not FOREVER then return nil end
+-  Host.combatWatch()
+-  if Host.fighting then return true end
+-  if not Host.foughtAt then return nil end
+-  local left = Who.COMBAT_REST - ((now or GetTime()) - Host.foughtAt)
+-  return left > 0 and left or nil
+-end
+-
++  -- Local patch: allow requests/invites during combat and immediately after it.
++  return nil
++end
+ 
+ Who.DEAD_LINE = L("No swap while you are dead - ask again once you are alive.")
++
+ function Who.dead()
+   if not FOREVER or type(UnitIsDeadOrGhost) ~= "function" then return false end
+   local ok, v = pcall(UnitIsDeadOrGhost, "player")
+@@ -6170,6 +6159,8 @@
+ end
+ 
+ function Who.fightInvite(why)
++  -- Local patch: combat must not cancel a search or decline a pending invite.
++  if why ~= "dead" then return end
+   local live = Who.liveInvite
+   Who.liveInvite = nil
+   if not FOREVER or not live or GetTime() - live.at > Who.LIVE_INVITE_FOR or type(DeclineGroup) ~= "function" then return end
+@@ -6199,6 +6190,8 @@
+ 
+ 
+ function Who.fightStart(why, line)
++  -- Local patch: combat must not cancel a search or decline a pending invite.
++  if why ~= "dead" then return end
+   if not FOREVER then return end
+   why, line = why or "in combat", line or Who.FIGHT_LINE
+   local last = swap and swap.who
+@@ -6915,16 +6908,9 @@
+ 
+ 
+ function Who.capHand()
+-  if not FOREVER then return nil end
+-  local c, now = Who.capRecord(), time()
+-  if not c then return nil end
+-  if Who.capLeft() > 0 then return nil end
+-  local from, n = Who.capHour(c, now)
+-  if n == 0 or n >= Who.CAP then return nil end
+-  return Who.CAP - n, n, from + Who.CAP_FOR
+-end
+-
+-
++  -- Local patch: do not show a remaining budget for a disabled local limit.
++  return nil
++end
+ 
+ function Who.capNote(warn)
+   local left, used, ends = Who.capHand()
